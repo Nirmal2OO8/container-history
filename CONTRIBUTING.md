@@ -2,26 +2,27 @@
 
 ## Setup
 
-No build step. Clone the repo and load it temporarily in Firefox:
+There is no build step. Clone the repository and load it temporarily in Firefox:
 
-1. `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `manifest.json`.
-2. Or `npx web-ext run` for auto-reload on file changes.
+1. Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on…**, and select `manifest.json`.
+2. Or run `npx web-ext run` to reload automatically when files change.
 
-## Before opening a PR
+## Before opening a pull request
 
 ```bash
+node --test tests/background.js tests/popup.cjs tests/export.cjs
 npx web-ext lint
 ```
 
-Must pass with no errors.
+Both must pass with no errors.
 
 ## Guidelines
 
-- Keep `manifest_version: 2` — this is Firefox-only (Gecko), where MV2 is still fully supported; no need to port to MV3.
-- Bump `version` in `manifest.json` for any user-facing change, following semver (`major.minor.patch`).
-- Match existing code style (vanilla JS, no framework, no bundler).
-- If you change what data is read/stored or add a permission, update `README.md`'s permissions table and `PRIVACY.md` in the same PR.
+- Keep `manifest_version: 2`. The extension targets Firefox only, where Manifest V2 is fully supported, so there is no need to port it to V3.
+- Raise `version` in `manifest.json` for any user facing change, following semver (`major.minor.patch`), and add an entry to `CHANGELOG.md`.
+- Match the existing code style: plain JavaScript, no framework, no bundler.
+- If you change what data is read or stored, or you add a permission, update the permissions table in `README.md` and `PRIVACY.md` in the same pull request.
 
 ## Reporting issues
 
-Open a GitHub issue with your Firefox version, OS, and steps to reproduce.
+Open a GitHub issue with your Firefox version, your operating system, and the steps to reproduce the problem.

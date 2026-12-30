@@ -9,19 +9,23 @@
 <body>
   <div id="app">
     <header>
+      <div class="app-heading">
+        <div class="app-brand"><img src="icons/icon48.png" alt="" width="24" height="24"/><div><h1>Container History</h1><p>Your browsing, in context</p></div></div>
+        <div class="heading-actions"><button id="notes-open" class="heading-btn" type="button">Notes</button><button id="tutorial-open" class="heading-btn" type="button">Tutorial</button><button id="settings-open" class="heading-btn" type="button">Settings</button></div>
+      </div>
       <div id="search-wrap">
         <svg class="search-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
           <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.5"/>
           <line x1="10" y1="10" x2="14.5" y2="14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
-        <input id="search" type="search" placeholder="Search history…" autocomplete="off" spellcheck="false"/>
+        <input id="search" type="search" aria-label="Search history or container name" placeholder="Search sites or containers" autocomplete="off" spellcheck="false"/>
       </div>
 
       <div id="controls-row">
         <div class="dropdown">
           <button id="filter-btn" class="control-btn" aria-haspopup="listbox" aria-expanded="false">
             <span class="ctrl-dot" id="filter-btn-dot"></span>
-            <span id="filter-btn-label">All</span>
+            <span id="filter-btn-label">All history</span>
             <svg class="chev" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <div id="filter-panel" class="dropdown-panel" role="listbox" hidden></div>
@@ -38,6 +42,13 @@
 
         <span id="result-count" class="result-count"></span>
       </div>
+      <div id="extra-filters">
+        <label><span class="sr-only">Time period</span><select id="date-filter" class="control-btn"><option value="all">Any date</option><option value="day">Past 24 hours</option><option value="week">Past 7 days</option><option value="month">Past 30 days</option></select></label>
+        <label><span class="sr-only">Site type</span><select id="site-filter" class="control-btn"><option value="all">All sites</option><option value="ai">AI services</option></select></label>
+        <label><span class="sr-only">Notes filter</span><select id="notes-filter" class="control-btn"><option value="all">Any notes</option><option value="with">Has notes</option></select></label>
+        <button id="clear-filters" class="clear-filters" type="button" hidden>Clear</button>
+      </div>
+      <div id="notice" role="status" hidden></div>
     </header>
 
     <div id="list-wrap">
@@ -74,10 +85,67 @@
 
     <footer id="app-footer">
       <span id="recording-since"></span>
+      <span> · Made by <a href="https://github.com/Nirmal2OO8" target="_blank" rel="noopener noreferrer">Nirmal2OO8</a> · <a href="https://github.com/Nirmal2OO8/container-history" target="_blank" rel="noopener noreferrer">Documentation</a> · <button id="support-open" class="link-btn" type="button">Support</button></span>
     </footer>
   </div>
 
   <div id="row-menu" class="row-menu" hidden role="menu"></div>
+  <dialog id="notes-dialog" aria-labelledby="notes-title">
+    <h2 id="notes-title">Notes</h2>
+    <label for="notes-target">Note for</label>
+    <select id="notes-target" aria-describedby="notes-context"></select>
+    <p id="notes-context"></p>
+    <label for="notes-text">Note</label>
+    <textarea id="notes-text" rows="7" placeholder="What were you working on?" spellcheck="true"></textarea>
+    <p id="notes-status" role="status"></p>
+    <div id="notes-conflict" hidden>
+      <label for="notes-latest">Latest saved version</label>
+      <textarea id="notes-latest" rows="3" readonly></textarea>
+      <button id="notes-review" class="heading-btn" type="button">Use my edit after review</button>
+    </div>
+    <div class="notes-actions">
+      <button id="notes-delete" type="button" class="danger" hidden>Delete</button>
+      <button id="notes-discard" type="button" hidden>Discard draft</button>
+      <button id="notes-close" type="button">Close</button>
+      <button id="notes-save" class="primary" type="button">Save note</button>
+    </div>
+  </dialog>
+  <dialog id="tutorial-dialog" aria-labelledby="tutorial-title">
+    <div id="tutorial-progress"></div>
+    <div aria-live="polite">
+      <h2 id="tutorial-title"></h2>
+      <p id="tutorial-description"></p>
+      <p id="tutorial-tip"></p>
+    </div>
+    <div class="dialog-actions">
+      <button id="tutorial-close" type="button">Close</button>
+      <button id="tutorial-back" type="button">Back</button>
+      <button id="tutorial-next" class="primary" type="button">Next</button>
+    </div>
+  </dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <h2 id="settings-title">Settings</h2>
+    <div class="setting-row"><div><label for="reminder-setting">AI note reminders</label><p>Offer a note when a supported AI site is ready. Off by default.</p></div><input id="reminder-setting" type="checkbox"/></div>
+    <p class="settings-hint">Enabling reminders asks for access to supported AI sites. Turning them off stops prompts; revoke previously granted site access in Firefox’s add-on settings.</p>
+    <div class="setting-row">
+      <div><label id="backup-label">Backup</label><p>Save your container history and notes to a file, or restore them on another profile or after reinstalling.</p></div>
+      <div class="backup-actions"><button id="export-open" type="button">Export…</button><button id="import-open" type="button">Import…</button></div>
+    </div>
+    <input id="import-file-input" type="file" accept="application/json,.json" hidden/>
+    <p id="backup-status" role="status"></p>
+    <div class="dialog-actions"><button id="settings-close" type="button">Done</button></div>
+  </dialog>
+  <dialog id="import-confirm-dialog" aria-labelledby="import-confirm-title">
+    <h2 id="import-confirm-title">Import history</h2>
+    <p id="import-confirm-body"></p>
+    <div class="dialog-actions"><button id="import-cancel" type="button">Cancel</button><button id="import-confirm" class="primary" type="button">Import</button></div>
+  </dialog>
+  <dialog id="support-dialog" aria-labelledby="support-title">
+    <h2 id="support-title">Support</h2>
+    <p>This extension is free, stores nothing on a server, and always will. If it's useful to you, a tip is welcome but never expected.</p>
+    <div id="support-addresses"></div>
+    <div class="dialog-actions"><button id="support-close" type="button">Close</button></div>
+  </dialog>
 
   <script src="popup.js"></script>
 </body>
